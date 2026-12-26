@@ -3,6 +3,11 @@
 Message, announce, sensors, back button and back lights for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
 WallyOS adds the screen messages, the back-button options, the light packs and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
+<p align="right">
+  <a href="https://www.buymeacoffee.com/bornaradusin">
+    <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" width="140">
+  </a>
+</p>
 
 ## Requirements
 
