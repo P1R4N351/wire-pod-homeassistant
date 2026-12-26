@@ -62,7 +62,7 @@ The Home Assistant action for the back button is chosen on wire-pod's robot page
 
 The colours and patterns for **Custom** are set on wire-pod's robot page.
 
-Settings appear only for robots that have them. Restart, Power off, the update's Install and the WallyOS update entity need wire-pod 1.2.6. The settings are read from what wire-pod already knows; Home Assistant talks to the robot only when you change one or press a button.
+Settings appear only for robots that have them. Restart, Power off, the update's Install and the WallyOS update entity need wire-pod 1.2.6 or later (1.2.7 recommended). The settings are read from what wire-pod already knows; Home Assistant talks to the robot only when you change one or press a button.
 
 ### Action: wallyos.announce
 
