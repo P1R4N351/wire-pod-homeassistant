@@ -1,4 +1,4 @@
-"""WallyOS: message, announce, sensors and settings for Vector robots, through wire-pod."""
+"""WallyOS: message, announce, sensors, settings and updates for Vector robots, through wire-pod."""
 
 from __future__ import annotations
 
@@ -18,9 +18,14 @@ from .coordinator import WirePodConfigEntry, WirePodCoordinator
 
 PLATFORMS = [
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.NOTIFY,
+    Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,
+    Platform.SWITCH,
+    Platform.TIME,
+    Platform.UPDATE,
 ]
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)

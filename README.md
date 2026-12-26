@@ -1,8 +1,8 @@
 # WallyOS for Home Assistant
 
-Message, announce, sensors, back button and back lights for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
+Message, announce, sensors, settings and WallyOS updates for Vector robots in Home Assistant. Needs [wire-pod](https://github.com/kercre123/wire-pod), the server that runs Vector's voice and connection on your own network; works best with [WallyOS](https://github.com/bornaradusin/WallyOS) 1.3.4 or later.
 
-WallyOS adds the screen messages, the back-button options, the light packs and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
+WallyOS adds the screen messages, the settings, the update and the asleep and temperature sensors. Vectors on other firmware work too, with messages spoken aloud and the battery sensors.
 
 <p align="right">
   <a href="https://www.buymeacoffee.com/bornaradusin">
@@ -49,10 +49,20 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | Touched, Picked up | Live, while he is touched or held. |
 | Back button (select) | What one press does: Listen, Home Assistant action, Mute, or Time and weather (WallyOS). |
 | Back lights (select) | The light pack: WallyOS, Anki, WireOS, Viccyware, purplOS, redOS, RainbOS, ClaudOS or Custom (WallyOS). |
+| Habitat mode (switch) | Habitat mode on or off (WallyOS 1.3.5 or later). |
+| Viccyware style, WallyOS style (switches) | Turn each group of animations and sounds on or off (WallyOS 1.3.6 or later). |
+| Bedtime (switch), Bedtime, Wake-up time (time) | When he goes to sleep and wakes up. Setting one time while there is no bedtime uses 22:00 to 07:00 for the other; turning the switch off removes the bedtime (WallyOS 1.3.6 or later). |
+| Restart, Power off (buttons) | Restart him, or power him off; his back button turns him on again (WallyOS 1.3.6 or later). |
+| WallyOS (update) | His WallyOS version and the newest release. **Install** starts the download while he carries on; once it is ready, **Install** again restarts him to finish. Before WallyOS 1.3.7 it only shows the versions; he updates by himself overnight. |
+| Scan lines (select) | Off, Faint, Light or Normal (WallyOS 1.3.7, wire-pod 1.2.6). |
+| Face overlay (select), Face overlay opacity | A picture inside his eyes and how strongly it shows. Your own picture appears once it is uploaded on wire-pod's robot page (WallyOS 1.3.7, wire-pod 1.2.6). |
+| Test features (switch) | Shows the Test features section on wire-pod's robot page. |
 
 The Home Assistant action for the back button is chosen on wire-pod's robot page (Button & lights). wire-pod lists your scripts, scenes and switches; a press runs the script or scene, or toggles the switch. Each press also fires the event `wallyos_button_pressed` with the robot's serial, for your own automations.
 
 The colours and patterns for **Custom** are set on wire-pod's robot page.
+
+Settings appear only for robots that have them. Restart, Power off, the update's Install and the WallyOS update entity need wire-pod 1.2.6. The settings are read from what wire-pod already knows; Home Assistant talks to the robot only when you change one or press a button.
 
 ### Action: wallyos.announce
 
@@ -93,7 +103,7 @@ wire-pod pushes changes to Home Assistant as they happen (local push); Home Assi
 
 ## Known limits
 
-- Without WallyOS, messages and announcements are spoken, and the temperatures, Asleep, the back button and the back lights aren't available.
+- Without WallyOS, messages and announcements are spoken, and the temperatures, Asleep and the settings aren't available.
 - The robot must be on the same network as wire-pod.
 - Sensors are unavailable while the robot is off or away.
 

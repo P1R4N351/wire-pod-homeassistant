@@ -1,21 +1,32 @@
-"""Back-button option and back-light pack."""
+"""Back button, back lights, scan lines and face overlay."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from homeassistant.components.select import SelectEntity
-from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .api import WirePodError
-from .const import DOMAIN
-from .coordinator import WirePodConfigEntry, WirePodCoordinator
-from .entity import WirePodEntity
+from .coordinator import WirePodConfigEntry
+from .entity import WirePodSettingEntity, async_setup_setting_entities, section
 
 PARALLEL_UPDATES = 1
+
+SCANLINE_LEVELS = ["off", "faint", "light", "normal"]
+
+
+def _has_options(name: str):
+    return lambda s: bool(section(s, name).get("options"))
+
+
+def _has_scanlines(settings: dict[str, Any]) -> bool:
+    return bool(section(settings, "face").get("scanlines_available"))
+
+
+def _has_overlay(settings: dict[str, Any]) -> bool:
+    face = section(settings, "face")
+    return bool(face.get("overlay_available") and face.get("overlays"))
 
 
 async def async_setup_entry(
@@ -24,97 +35,114 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the selects for every robot that has these settings."""
-    coordinator = entry.runtime_data
-    known: set[tuple[str, str]] = set()
-
-    @callback
-    def add_new() -> None:
-        new: list[SelectEntity] = []
-        for serial, settings in coordinator.data.settings.items():
-            for key in ("back_button", "light_pack"):
-                if (serial, key) in known or not settings.get(key, {}).get("options"):
-                    continue
-                known.add((serial, key))
-                cls = BackButtonSelect if key == "back_button" else LightPackSelect
-                new.append(cls(coordinator, serial, key))
-        async_add_entities(new)
-
-    add_new()
-    entry.async_on_unload(coordinator.async_add_listener(add_new))
+    async_setup_setting_entities(
+        entry,
+        async_add_entities,
+        {
+            "back_button": (_has_options("back_button"), BackButtonSelect),
+            "light_pack": (_has_options("light_pack"), LightPackSelect),
+            "scanlines": (_has_scanlines, ScanlinesSelect),
+            "face_overlay": (_has_overlay, FaceOverlaySelect),
+        },
+    )
 
 
-class _SettingSelect(WirePodEntity, SelectEntity):
-    """A robot setting with a fixed list of choices."""
-
-    _attr_entity_category = EntityCategory.CONFIG
-
-    def __init__(self, coordinator: WirePodCoordinator, serial: str, key: str) -> None:
-        """Set up the select."""
-        super().__init__(coordinator, serial, key)
-        self._key = key
-
-    @property
-    def _setting(self) -> dict[str, Any]:
-        return self.coordinator.data.settings.get(self.serial, {}).get(self._key, {})
-
-    @property
-    def available(self) -> bool:
-        """Available while wire-pod lists the setting for this robot."""
-        return super().available and bool(self._setting.get("options"))
-
-    async def _save(self, value: str) -> None:
-        try:
-            settings = await self.coordinator.client.set_settings(
-                self.serial, **{self._key: value}
-            )
-        except WirePodError as err:
-            raise HomeAssistantError(
-                translation_domain=DOMAIN,
-                translation_key="setting_failed",
-                translation_placeholders={"error": str(err)},
-            ) from err
-        if isinstance(settings, dict) and self._key in settings:
-            self.coordinator.data.settings[self.serial] = settings
-            self.coordinator.async_set_updated_data(self.coordinator.data)
-
-
-class BackButtonSelect(_SettingSelect):
+class BackButtonSelect(WirePodSettingEntity, SelectEntity):
     """What a press on the back button does."""
 
     @property
     def options(self) -> list[str]:
         """The choices wire-pod offers for this robot."""
-        return [o["id"] for o in self._setting.get("options", [])]
+        return [
+            o["id"] for o in section(self.settings, "back_button").get("options", [])
+        ]
 
     @property
     def current_option(self) -> str | None:
         """The current choice."""
-        return self._setting.get("value")
+        return section(self.settings, "back_button").get("value")
 
     async def async_select_option(self, option: str) -> None:
         """Change it."""
-        await self._save(option)
+        await self.async_save(back_button=option)
 
 
-class LightPackSelect(_SettingSelect):
-    """The back-light pack; shown by name."""
+class _NamedSelect(WirePodSettingEntity, SelectEntity):
+    """A choice that wire-pod lists by id and name; shown by name."""
 
     def _names(self) -> dict[str, str]:
-        return {
-            o["id"]: o.get("name") or o["id"] for o in self._setting.get("options", [])
-        }
+        raise NotImplementedError
+
+    def _value(self) -> str:
+        raise NotImplementedError
+
+    async def _save_id(self, value: str) -> None:
+        raise NotImplementedError
 
     @property
     def options(self) -> list[str]:
-        """The pack names."""
+        """The names."""
         return list(self._names().values())
 
     @property
     def current_option(self) -> str | None:
-        """The pack in use."""
-        return self._names().get(self._setting.get("value", ""))
+        """The one in use."""
+        return self._names().get(self._value())
 
     async def async_select_option(self, option: str) -> None:
-        """Use another pack."""
-        pack = next((i for i, n in self._names().items() if n == option), option)
-        await self._save(pack)
+        """Use another one."""
+        await self._save_id(
+            next((i for i, n in self._names().items() if n == option), option)
+        )
+
+
+class LightPackSelect(_NamedSelect):
+    """The back-light pack."""
+
+    def _names(self) -> dict[str, str]:
+        return {
+            o["id"]: o.get("name") or o["id"]
+            for o in section(self.settings, "light_pack").get("options", [])
+        }
+
+    def _value(self) -> str:
+        return section(self.settings, "light_pack").get("value", "")
+
+    async def _save_id(self, value: str) -> None:
+        await self.async_save(light_pack=value)
+
+
+class ScanlinesSelect(WirePodSettingEntity, SelectEntity):
+    """How strong the scan lines on his screen are."""
+
+    _attr_options = SCANLINE_LEVELS
+
+    @property
+    def current_option(self) -> str | None:
+        """The current level."""
+        value = section(self.settings, "face").get("scanlines")
+        return value if value in SCANLINE_LEVELS else None
+
+    async def async_select_option(self, option: str) -> None:
+        """Change it."""
+        await self.async_save(scanlines=option)
+
+
+class FaceOverlaySelect(_NamedSelect):
+    """The picture inside his eyes; your own picture once it is uploaded on wire-pod."""
+
+    def _names(self) -> dict[str, str]:
+        face = section(self.settings, "face")
+        return {
+            o["id"]: o.get("name") or o["id"]
+            for o in face.get("overlays", [])
+            if o.get("id") != "custom"
+            or face.get("custom_image")
+            or face.get("overlay") == "custom"
+        }
+
+    def _value(self) -> str:
+        return section(self.settings, "face").get("overlay", "")
+
+    async def _save_id(self, value: str) -> None:
+        await self.async_save(face_overlay=value)

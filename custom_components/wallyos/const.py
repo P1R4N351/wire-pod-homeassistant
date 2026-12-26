@@ -12,3 +12,7 @@ EVENT_BUTTON = "wallyos_button_pressed"
 
 # entity domains the back button may run
 ACTION_DOMAINS = ("script", "scene", "switch")
+
+# bedtime used when only one of the two times is set from Home Assistant
+DEFAULT_BEDTIME = "22:00"
+DEFAULT_WAKEUP = "07:00"

@@ -9,9 +9,28 @@
       "message": { "default": "mdi:message-text" },
       "announcement": { "default": "mdi:bullhorn" }
     },
+    "button": {
+      "power_off": { "default": "mdi:power" }
+    },
+    "number": {
+      "overlay_opacity": { "default": "mdi:circle-opacity" }
+    },
     "select": {
       "back_button": { "default": "mdi:gesture-tap-button" },
-      "light_pack": { "default": "mdi:led-strip-variant" }
+      "light_pack": { "default": "mdi:led-strip-variant" },
+      "scanlines": { "default": "mdi:view-headline" },
+      "face_overlay": { "default": "mdi:image-filter-center-focus" }
+    },
+    "switch": {
+      "habitat": { "default": "mdi:home-outline", "state": { "on": "mdi:home" } },
+      "bedtime_enabled": { "default": "mdi:bed-clock" },
+      "test_features": { "default": "mdi:flask-outline", "state": { "on": "mdi:flask" } },
+      "style_viccyware": { "default": "mdi:palette-outline", "state": { "on": "mdi:palette" } },
+      "style_wallyos": { "default": "mdi:palette-outline", "state": { "on": "mdi:palette" } }
+    },
+    "time": {
+      "bedtime": { "default": "mdi:bed-clock" },
+      "wakeup": { "default": "mdi:alarm" }
     }
   },
   "services": {

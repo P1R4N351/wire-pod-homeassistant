@@ -60,9 +60,16 @@
       "touched": { "name": "Touched" },
       "picked_up": { "name": "Picked up" }
     },
+    "button": {
+      "restart": { "name": "Restart" },
+      "power_off": { "name": "Power off" }
+    },
     "notify": {
       "message": { "name": "Message" },
       "announce": { "name": "Announce" }
+    },
+    "number": {
+      "overlay_opacity": { "name": "Face overlay opacity" }
     },
     "select": {
       "back_button": {
@@ -74,7 +81,17 @@
           "time_weather": "Time and weather"
         }
       },
-      "light_pack": { "name": "Back lights" }
+      "light_pack": { "name": "Back lights" },
+      "scanlines": {
+        "name": "Scan lines",
+        "state": {
+          "off": "Off",
+          "faint": "Faint",
+          "light": "Light",
+          "normal": "Normal"
+        }
+      },
+      "face_overlay": { "name": "Face overlay" }
     },
     "sensor": {
       "battery": { "name": "Battery" },
@@ -82,13 +99,29 @@
       "battery_temperature": { "name": "Battery temperature" },
       "cpu_temperature": { "name": "CPU temperature" },
       "head_temperature": { "name": "Head temperature" }
+    },
+    "switch": {
+      "habitat": { "name": "Habitat mode" },
+      "bedtime_enabled": { "name": "Bedtime" },
+      "test_features": { "name": "Test features" },
+      "style_viccyware": { "name": "Viccyware style" },
+      "style_wallyos": { "name": "WallyOS style" }
+    },
+    "time": {
+      "bedtime": { "name": "Bedtime" },
+      "wakeup": { "name": "Wake-up time" }
+    },
+    "update": {
+      "firmware": { "name": "WallyOS" }
     }
   },
   "exceptions": {
     "not_a_robot": { "message": "Device {device_id} isn't a robot on wire-pod." },
     "not_loaded": { "message": "wire-pod isn't connected right now." },
     "send_failed": { "message": "wire-pod couldn't send it: {error}" },
-    "setting_failed": { "message": "wire-pod couldn't change the setting: {error}" }
+    "setting_failed": { "message": "wire-pod couldn't change the setting: {error}" },
+    "power_failed": { "message": "wire-pod couldn't reach the robot: {error}" },
+    "update_failed": { "message": "wire-pod couldn't start the update: {error}" }
   },
   "services": {
     "announce": {

@@ -12,6 +12,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import WirePodAuthError, WirePodClient, WirePodError
@@ -147,10 +148,15 @@ class WirePodCoordinator(DataUpdateCoordinator[WirePodData]):
     # ---- the action list for the back-button picker ----
 
     def _actions(self) -> list[dict[str, str]]:
+        # the robots' own switches (habitat, styles, ...) are settings, not actions
+        ent_reg = er.async_get(self.hass)
         out = [
             {"entity_id": s.entity_id, "name": s.name}
             for domain in ACTION_DOMAINS
             for s in self.hass.states.async_all(domain)
+            if not (
+                (entry := ent_reg.async_get(s.entity_id)) and entry.platform == DOMAIN
+            )
         ]
         return sorted(
             out, key=lambda a: (a["entity_id"].split(".")[0], a["name"].lower())

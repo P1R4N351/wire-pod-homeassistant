@@ -61,12 +61,24 @@ class WirePodClient:
         return (await self._request("GET", "state")).get("robots", {})
 
     async def settings(self, serial: str) -> dict[str, Any]:
-        """Return a robot's back-button and back-light settings."""
+        """Return a robot's WallyOS settings as wire-pod holds them."""
         return await self._request("GET", f"settings?serial={serial}")
 
     async def set_settings(self, serial: str, **values: Any) -> dict[str, Any]:
-        """Change a robot's back-button or back-light settings."""
+        """Change some of a robot's WallyOS settings; returns all of them."""
         return await self._request("POST", "settings", {"serial": serial, **values})
+
+    async def update(self, serial: str, action: str = "update") -> dict[str, Any]:
+        """Start the WallyOS update on a robot ("update"), or look for a release ("check")."""
+        return await self._request(
+            "POST", "update", {"serial": serial, "action": action}
+        )
+
+    async def power(self, serial: str, action: str) -> dict[str, Any]:
+        """Restart ("restart") or power off ("power_off") a robot."""
+        return await self._request(
+            "POST", "power", {"serial": serial, "action": action}
+        )
 
     async def message(self, serial: str, text: str) -> dict[str, Any]:
         """Send a message to a robot."""

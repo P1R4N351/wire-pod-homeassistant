@@ -73,6 +73,42 @@ def settings() -> dict[str, Any]:
                 {"id": "wireos", "name": "WireOS"},
             ],
         },
+        "habitat": {"value": "off", "available": True},
+        "styles": {
+            "value": ["wireos", "viccyware", "wallyos"],
+            "options": [
+                {"id": "viccyware", "name": "Viccyware"},
+                {"id": "wallyos", "name": "WallyOS"},
+            ],
+            "available": True,
+        },
+        "sleep_times": {"bedtime": "", "wakeup": "", "available": True},
+        "power": {"available": True},
+        "update": {
+            "available": True,
+            "version": "1.3.7",
+            "latest": "1.3.7",
+            "latest_url": "https://github.com/bornaradusin/WallyOS/releases/tag/v1.3.7",
+            "newer": False,
+            "state": "idle",
+            "percent": 0,
+            "detail": "",
+        },
+        "face": {
+            "scanlines": "normal",
+            "scanlines_available": True,
+            "overlay": "none",
+            "overlay_opacity": 80,
+            "overlay_available": True,
+            "overlays": [
+                {"id": "none", "name": "None"},
+                {"id": "frog", "name": "Frog"},
+                {"id": "custom", "name": "My picture"},
+            ],
+            "custom_image": False,
+        },
+        "test_features": False,
+        "version": "1.3.7",
     }
 
 
@@ -104,6 +140,10 @@ def mock_client() -> Generator[MagicMock]:
     client.message = AsyncMock(return_value={"ok": True})
     client.announce = AsyncMock(return_value={"ok": True})
     client.set_actions = AsyncMock(return_value=None)
+    client.update = AsyncMock(
+        side_effect=lambda serial, action="update": settings()["update"]
+    )
+    client.power = AsyncMock(return_value={"ok": True})
     client.events = FakeEvents()
     with (
         patch("custom_components.wallyos.WirePodClient", return_value=client),
