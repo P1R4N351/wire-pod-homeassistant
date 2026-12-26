@@ -1,7 +1,6 @@
-"""WallyOS version and Update now.
+"""WallyOS version and update.
 
-Install starts the download on the robot. He keeps going while it downloads; once it is ready, Install again
-restarts him to finish (the new version is used after a restart).
+Install starts the update on the robot: he downloads and installs it, then restarts by himself on the new version.
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .api import WirePodError
-from .button import async_power
 from .const import DOMAIN
 from .coordinator import WirePodConfigEntry
 from .entity import WirePodSettingEntity, async_setup_setting_entities, section
@@ -77,8 +75,8 @@ class WallyOSUpdate(WirePodSettingEntity, UpdateEntity):
     def release_summary(self) -> str | None:
         """What the robot reports about the update."""
         state, detail = self._update.get("state"), self._update.get("detail")
-        if state == "ready":
-            return "Downloaded. Install restarts the robot to finish."
+        if state == "restarting":
+            return "Installed. The robot is restarting on the new version."
         if state == "blocked":
             return f"The robot can't update right now ({detail})."[:255]
         if state == "error":
@@ -87,8 +85,8 @@ class WallyOSUpdate(WirePodSettingEntity, UpdateEntity):
 
     @property
     def in_progress(self) -> bool:
-        """While the robot looks for or downloads the update."""
-        return self._update.get("state") in ("checking", "downloading")
+        """While the robot looks for, downloads and installs the update, and restarts."""
+        return self._update.get("state") in ("checking", "downloading", "restarting")
 
     @property
     def update_percentage(self) -> int | None:
@@ -100,10 +98,7 @@ class WallyOSUpdate(WirePodSettingEntity, UpdateEntity):
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
-        """Start the update, or restart to finish it once it is downloaded."""
-        if self._update.get("state") == "ready":
-            await async_power(self, "restart")
-            return
+        """Start the update; the robot restarts by himself when it is installed."""
         try:
             update = await self.coordinator.client.update(self.serial)
         except WirePodError as err:

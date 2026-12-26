@@ -323,7 +323,7 @@ async def test_restart_and_power_off(
 async def test_update(
     hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
 ) -> None:
-    """A newer release: Install starts it, progress shows, Install again restarts to finish."""
+    """A newer release: one Install starts it, progress shows, the robot restarts by himself."""
     newer = {"latest": "1.3.8", "newer": True}
     answer(mock_client, {"update": newer})
     await setup(hass, config_entry)
@@ -348,19 +348,16 @@ async def test_update(
     assert state.attributes[ATTR_IN_PROGRESS] is True
     assert state.attributes[ATTR_UPDATE_PERCENTAGE] == 12
 
-    # the robot reports it is ready (pushed by wire-pod)
-    ready = answer(mock_client, {"update": {**newer, "state": "ready"}})
+    # the robot reports it is installed and restarting (pushed by wire-pod): no second Install
+    restarting = answer(mock_client, {"update": {**newer, "state": "restarting"}})
     mock_client.events.queue.put_nowait(
-        ("settings", {"serial": SERIAL, "settings": ready})
+        ("settings", {"serial": SERIAL, "settings": restarting})
     )
     await hass.async_block_till_done()
     state = hass.states.get(entity_id)
-    assert state.attributes[ATTR_IN_PROGRESS] is False
-    assert "restarts" in state.attributes["release_summary"]
-    await hass.services.async_call(
-        UPDATE_DOMAIN, SERVICE_INSTALL, {ATTR_ENTITY_ID: entity_id}, blocking=True
-    )
-    mock_client.power.assert_awaited_once_with(SERIAL, "restart")
+    assert state.attributes[ATTR_IN_PROGRESS] is True
+    assert "restarting" in state.attributes["release_summary"]
+    mock_client.power.assert_not_awaited()
     assert mock_client.update.await_count == 1
 
     mock_client.update.side_effect = WirePodError("needs WallyOS 1.3.7")

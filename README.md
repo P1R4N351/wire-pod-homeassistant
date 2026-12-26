@@ -53,7 +53,7 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | Viccyware style, WallyOS style (switches) | Turn each group of animations and sounds on or off (WallyOS 1.3.6 or later). |
 | Bedtime (switch), Bedtime, Wake-up time (time) | When he goes to sleep and wakes up. Setting one time while there is no bedtime uses 22:00 to 07:00 for the other; turning the switch off removes the bedtime (WallyOS 1.3.6 or later). |
 | Restart, Power off (buttons) | Restart him, or power him off; his back button turns him on again (WallyOS 1.3.6 or later). |
-| WallyOS (update) | His WallyOS version and the newest release. **Install** starts the download while he carries on; once it is ready, **Install** again restarts him to finish. Before WallyOS 1.3.7 it only shows the versions; he updates by himself overnight. |
+| WallyOS (update) | His WallyOS version and the newest release. **Install** starts the update: he downloads and installs it, then restarts by himself on the new version, with the progress shown. Before WallyOS 1.3.7 it only shows the versions; he updates by himself overnight. |
 | Scan lines (select) | Off, Faint, Light or Normal (WallyOS 1.3.7, wire-pod 1.2.6). |
 | Face overlay (select), Face overlay opacity | A picture inside his eyes and how strongly it shows. Your own picture appears once it is uploaded on wire-pod's robot page (WallyOS 1.3.7, wire-pod 1.2.6). |
 | Test features (switch) | Shows the Test features section on wire-pod's robot page. |
