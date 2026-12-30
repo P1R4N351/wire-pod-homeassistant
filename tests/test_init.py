@@ -23,6 +23,7 @@ from homeassistant.const import (
     STATE_OFF,
     STATE_ON,
     STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -217,7 +218,7 @@ async def test_battery_status(
     await setup(hass, config_entry)
     base = state()[SERIAL]
     for change, status, percent in (
-        ({"battery_full": True, "charging": False, "battery_percent": None}, "full", STATE_UNAVAILABLE),
+        ({"battery_full": True, "charging": False, "battery_percent": None}, "full", STATE_UNKNOWN),
         ({"charging": False, "on_charger": False, "battery_low": True, "battery_percent": 10}, "low", "10"),
         ({"charging": False, "on_charger": False, "battery_low": False}, "normal", "80"),
     ):

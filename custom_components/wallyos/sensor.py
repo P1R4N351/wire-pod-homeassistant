@@ -29,6 +29,8 @@ class WirePodSensorDescription(SensorEntityDescription):
     value: Callable[[dict[str, Any]], Any]
     # added only once the robot has reported it (not every robot has it)
     only_when_reported: bool = False
+    # no value while the robot is online shows as unknown, not unavailable (a full battery has no percentage)
+    unknown_when_missing: bool = False
 
 
 def _battery_status(state: dict[str, Any]) -> str | None:
@@ -55,6 +57,7 @@ SENSORS = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.get("battery_percent"),
+        unknown_when_missing=True,
     ),
     WirePodSensorDescription(
         key="battery_status",
@@ -70,6 +73,7 @@ SENSORS = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=2,
         value=lambda s: s.get("battery_volts"),
+        unknown_when_missing=True,
     ),
     WirePodSensorDescription(
         key="battery_temperature",
@@ -148,7 +152,10 @@ class WirePodSensor(WirePodEntity, SensorEntity):
         return (
             super().available
             and bool(self.robot_state.get("online"))
-            and self.entity_description.value(self.robot_state) is not None
+            and (
+                self.entity_description.unknown_when_missing
+                or self.entity_description.value(self.robot_state) is not None
+            )
         )
 
     @property
