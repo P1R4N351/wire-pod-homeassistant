@@ -54,6 +54,7 @@ async def test_setup_and_entities(
     await setup(hass, config_entry)
     assert config_entry.state is ConfigEntryState.LOADED
     assert hass.states.get(f"sensor.{PREFIX}_battery").state == "80"
+    assert hass.states.get(f"sensor.{PREFIX}_battery_status").state == "charging"
     assert hass.states.get(f"sensor.{PREFIX}_battery_voltage").state == "4.0"
     battery_temp = hass.states.get(f"sensor.{PREFIX}_battery_temperature")
     assert battery_temp.state == "41.0"
@@ -207,6 +208,25 @@ async def test_live_state_and_offline(
     await hass.async_block_till_done()
     assert hass.states.get(f"sensor.{PREFIX}_battery").state == STATE_UNAVAILABLE
     assert hass.states.get(f"notify.{PREFIX}_message").state != STATE_UNAVAILABLE
+
+
+async def test_battery_status(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """A full battery shows Full with no percentage; low and normal come from the robot's battery level."""
+    await setup(hass, config_entry)
+    base = state()[SERIAL]
+    for change, status, percent in (
+        ({"battery_full": True, "charging": False, "battery_percent": None}, "full", STATE_UNAVAILABLE),
+        ({"charging": False, "on_charger": False, "battery_low": True, "battery_percent": 10}, "low", "10"),
+        ({"charging": False, "on_charger": False, "battery_low": False}, "normal", "80"),
+    ):
+        await mock_client.events.queue.put(
+            ("state", {"serial": SERIAL, "state": base | change})
+        )
+        await hass.async_block_till_done()
+        assert hass.states.get(f"sensor.{PREFIX}_battery_status").state == status
+        assert hass.states.get(f"sensor.{PREFIX}_battery").state == percent
 
 
 async def test_button_runs_action(

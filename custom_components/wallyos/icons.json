@@ -1,5 +1,11 @@
 {
   "entity": {
+    "sensor": {
+      "battery_status": {
+        "default": "mdi:battery-medium",
+        "state": { "full": "mdi:battery", "charging": "mdi:battery-charging", "low": "mdi:battery-alert" }
+      }
+    },
     "binary_sensor": {
       "asleep": { "default": "mdi:sleep-off", "state": { "on": "mdi:sleep" } },
       "touched": { "default": "mdi:hand-back-left-off", "state": { "on": "mdi:hand-back-left" } },

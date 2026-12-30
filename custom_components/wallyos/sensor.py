@@ -1,4 +1,4 @@
-"""Battery, voltage, battery temperature and CPU temperature sensors."""
+"""Battery, battery status, voltage, battery temperature and CPU temperature sensors."""
 
 from __future__ import annotations
 
@@ -31,6 +31,23 @@ class WirePodSensorDescription(SensorEntityDescription):
     only_when_reported: bool = False
 
 
+def _battery_status(state: dict[str, Any]) -> str | None:
+    """Full, charging, low or normal, from the battery check wire-pod already makes.
+
+    A full battery is switched off on the charger, so there is no percentage then (wire-pod sends
+    battery_full and no battery_percent).
+    """
+    if state.get("battery_full"):
+        return "full"
+    if state.get("charging"):
+        return "charging"
+    if state.get("battery_low"):
+        return "low"
+    if state.get("battery_percent") is not None:
+        return "normal"
+    return None
+
+
 SENSORS = (
     WirePodSensorDescription(
         key="battery",
@@ -38,6 +55,13 @@ SENSORS = (
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda s: s.get("battery_percent"),
+    ),
+    WirePodSensorDescription(
+        key="battery_status",
+        translation_key="battery_status",
+        device_class=SensorDeviceClass.ENUM,
+        options=["full", "charging", "normal", "low"],
+        value=_battery_status,
     ),
     WirePodSensorDescription(
         key="battery_voltage",

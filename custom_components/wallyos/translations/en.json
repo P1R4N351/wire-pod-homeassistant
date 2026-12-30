@@ -95,6 +95,10 @@
     },
     "sensor": {
       "battery": { "name": "Battery" },
+      "battery_status": {
+        "name": "Battery status",
+        "state": { "full": "Full", "charging": "Charging", "normal": "Normal", "low": "Low" }
+      },
       "battery_voltage": { "name": "Battery voltage" },
       "battery_temperature": { "name": "Battery temperature" },
       "cpu_temperature": { "name": "CPU temperature" },

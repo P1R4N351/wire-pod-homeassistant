@@ -40,7 +40,8 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 |---|---|
 | Message (notify) | Shows the text on his screen (WallyOS), or he says it. |
 | Announce (notify) | He says "Announcement from Home Assistant" and the text. |
-| Battery, Battery voltage | Battery level (from the voltage) and the voltage itself. |
+| Battery, Battery voltage | Battery level (from the voltage) and the voltage itself. While the battery is full it is switched off on the charger and isn't measured: Battery shows no number then, and the voltage is the last real reading. |
+| Battery status | Full, Charging, Normal or Low. |
 | Battery temperature | Battery temperature (WallyOS). |
 | CPU temperature | Temperature of the robot's processor, the hottest of its sensors (WallyOS 1.3.4 or later). |
 | Head temperature | Temperature in the robot's head. Added once the robot reports it (WallyOS). |
