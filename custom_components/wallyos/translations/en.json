@@ -107,9 +107,7 @@
     "switch": {
       "habitat": { "name": "Habitat mode" },
       "bedtime_enabled": { "name": "Bedtime" },
-      "test_features": { "name": "Test features" },
-      "style_viccyware": { "name": "Viccyware style" },
-      "style_wallyos": { "name": "WallyOS style" }
+      "test_features": { "name": "Test features" }
     },
     "time": {
       "bedtime": { "name": "Bedtime" },

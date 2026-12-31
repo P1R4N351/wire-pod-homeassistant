@@ -30,9 +30,7 @@
     "switch": {
       "habitat": { "default": "mdi:home-outline", "state": { "on": "mdi:home" } },
       "bedtime_enabled": { "default": "mdi:bed-clock" },
-      "test_features": { "default": "mdi:flask-outline", "state": { "on": "mdi:flask" } },
-      "style_viccyware": { "default": "mdi:palette-outline", "state": { "on": "mdi:palette" } },
-      "style_wallyos": { "default": "mdi:palette-outline", "state": { "on": "mdi:palette" } }
+      "test_features": { "default": "mdi:flask-outline", "state": { "on": "mdi:flask" } }
     },
     "time": {
       "bedtime": { "default": "mdi:bed-clock" },

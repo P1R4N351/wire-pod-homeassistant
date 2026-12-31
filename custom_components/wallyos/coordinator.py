@@ -148,7 +148,7 @@ class WirePodCoordinator(DataUpdateCoordinator[WirePodData]):
     # ---- the action list for the back-button picker ----
 
     def _actions(self) -> list[dict[str, str]]:
-        # the robots' own switches (habitat, styles, ...) are settings, not actions
+        # the robots' own switches (habitat, bedtime, ...) are settings, not actions
         ent_reg = er.async_get(self.hass)
         out = [
             {"entity_id": s.entity_id, "name": s.name}

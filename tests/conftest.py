@@ -74,14 +74,6 @@ def settings() -> dict[str, Any]:
             ],
         },
         "habitat": {"value": "off", "available": True},
-        "styles": {
-            "value": ["wireos", "viccyware", "wallyos"],
-            "options": [
-                {"id": "viccyware", "name": "Viccyware"},
-                {"id": "wallyos", "name": "WallyOS"},
-            ],
-            "available": True,
-        },
         "sleep_times": {"bedtime": "", "wakeup": "", "available": True},
         "power": {"available": True},
         "update": {

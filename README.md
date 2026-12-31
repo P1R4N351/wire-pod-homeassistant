@@ -48,9 +48,8 @@ To remove the integration, delete it under **Settings → Devices & services**, 
 | Asleep | While he sleeps (WallyOS). |
 | Touched, Picked up | Live, while he is touched or held. |
 | Back button (select) | What one press does: Listen, Home Assistant action, Mute, or Time and weather (WallyOS). |
-| Back lights (select) | The light pack: WallyOS, Anki, WireOS, Viccyware, purplOS, redOS, RainbOS, ClaudOS or Custom (WallyOS). |
+| Back lights (select) | The light pack: WallyOS, Original, Colourful, Ocean, Purple, Red, Rainbow, Night glow or Custom (WallyOS). |
 | Habitat mode (switch) | Habitat mode on or off (WallyOS 1.3.5 or later). |
-| Viccyware style, WallyOS style (switches) | Turn each group of animations and sounds on or off (WallyOS 1.3.6 or later). |
 | Bedtime (switch), Bedtime, Wake-up time (time) | When he goes to sleep and wakes up. Setting one time while there is no bedtime uses 22:00 to 07:00 for the other; turning the switch off removes the bedtime (WallyOS 1.3.6 or later). |
 | Restart, Power off (buttons) | Restart him, or power him off; his back button turns him on again (WallyOS 1.3.6 or later). |
 | WallyOS (update) | His WallyOS version and the newest release. **Install** starts the update: he downloads and installs it, then restarts by himself on the new version, with the progress shown. Before WallyOS 1.3.7 it only shows the versions; he updates by himself overnight. |

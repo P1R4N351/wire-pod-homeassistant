@@ -1,4 +1,4 @@
-"""Habitat, styles, bedtime, scan lines, face overlay, restart, power off and the WallyOS update."""
+"""Habitat, bedtime, scan lines, face overlay, restart, power off and the WallyOS update."""
 
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.wallyos.api import WirePodError
@@ -84,8 +85,6 @@ async def test_entities_and_states(
     assert overlay.attributes["options"] == ["None", "Frog"]
     assert hass.states.get(f"number.{PREFIX}_face_overlay_opacity").state == "80"
     assert hass.states.get(f"switch.{PREFIX}_habitat_mode").state == STATE_OFF
-    assert hass.states.get(f"switch.{PREFIX}_viccyware_style").state == STATE_ON
-    assert hass.states.get(f"switch.{PREFIX}_wallyos_style").state == STATE_ON
     assert hass.states.get(f"switch.{PREFIX}_test_features").state == STATE_OFF
     assert hass.states.get(f"switch.{PREFIX}_bedtime").state == STATE_OFF
     assert hass.states.get(f"time.{PREFIX}_bedtime").state == STATE_UNKNOWN
@@ -98,14 +97,30 @@ async def test_entities_and_states(
     assert update.attributes[ATTR_LATEST_VERSION] == "1.3.7"
 
 
+async def test_old_style_switches_removed(
+    hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
+) -> None:
+    """Switches of the removed style option are taken out of Home Assistant."""
+    config_entry.add_to_hass(hass)
+    ent_reg = er.async_get(hass)
+    for key in ("style_viccyware", "style_wallyos"):
+        ent_reg.async_get_or_create(
+            SWITCH_DOMAIN, "wallyos", f"{SERIAL}_{key}", config_entry=config_entry
+        )
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    for key in ("style_viccyware", "style_wallyos"):
+        assert ent_reg.async_get_entity_id(SWITCH_DOMAIN, "wallyos", f"{SERIAL}_{key}") is None
+    assert hass.states.get(f"switch.{PREFIX}_habitat_mode") is not None
+
+
 async def test_older_robot_gets_no_new_entities(
     hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
 ) -> None:
     """A robot without these settings (or without WallyOS) gets none of them."""
     old = settings()
-    for part in ("habitat", "styles", "sleep_times", "power"):
+    for part in ("habitat", "sleep_times", "power"):
         old[part] = {**old[part], "available": False}
-    old["styles"]["options"] = []
     old["face"] = {
         **old["face"],
         "scanlines_available": False,
@@ -119,7 +134,6 @@ async def test_older_robot_gets_no_new_entities(
         f"select.{PREFIX}_face_overlay",
         f"number.{PREFIX}_face_overlay_opacity",
         f"switch.{PREFIX}_habitat_mode",
-        f"switch.{PREFIX}_viccyware_style",
         f"switch.{PREFIX}_bedtime",
         f"time.{PREFIX}_bedtime",
         f"button.{PREFIX}_restart",
@@ -180,7 +194,7 @@ async def test_custom_overlay_once_uploaded(
 async def test_switches(
     hass: HomeAssistant, mock_client: MagicMock, config_entry: MockConfigEntry
 ) -> None:
-    """Habitat, styles and test features."""
+    """Habitat and test features."""
     await setup(hass, config_entry)
     answer(mock_client, {"habitat": {"value": "on"}})
     await hass.services.async_call(
@@ -191,27 +205,6 @@ async def test_switches(
     )
     mock_client.set_settings.assert_awaited_with(SERIAL, habitat="on")
     assert hass.states.get(f"switch.{PREFIX}_habitat_mode").state == STATE_ON
-
-    answer(mock_client, {"styles": {"value": ["wireos", "wallyos"]}})
-    await hass.services.async_call(
-        SWITCH_DOMAIN,
-        SERVICE_TURN_OFF,
-        {ATTR_ENTITY_ID: f"switch.{PREFIX}_viccyware_style"},
-        blocking=True,
-    )
-    mock_client.set_settings.assert_awaited_with(SERIAL, styles=["wireos", "wallyos"])
-    assert hass.states.get(f"switch.{PREFIX}_viccyware_style").state == STATE_OFF
-    assert hass.states.get(f"switch.{PREFIX}_wallyos_style").state == STATE_ON
-
-    await hass.services.async_call(
-        SWITCH_DOMAIN,
-        SERVICE_TURN_ON,
-        {ATTR_ENTITY_ID: f"switch.{PREFIX}_viccyware_style"},
-        blocking=True,
-    )
-    mock_client.set_settings.assert_awaited_with(
-        SERIAL, styles=["wireos", "wallyos", "viccyware"]
-    )
 
     answer(mock_client, {"test_features": True})
     await hass.services.async_call(
